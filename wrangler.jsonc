@@ -12,10 +12,6 @@
       "custom_domain": true,
       "pattern": "vrchat.community",
     },
-    {
-      "custom_domain": true,
-      "pattern": "next.vrchat.community",
-    },
   ],
   "compatibility_flags": ["nodejs_compat"],
   "assets": {
