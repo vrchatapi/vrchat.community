@@ -5,6 +5,7 @@ import { getMDXComponents } from "@/components/mdx";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { OpenAPIPage } from "@/components/api-page";
+import { SimilarPages } from "@/components/similar-pages";
 import { pickOperations } from "@/lib/openapi";
 import { ActionBar } from "./action-bar";
 import { Callout } from "fumadocs-ui/components/callout";
@@ -43,7 +44,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
     const { bundled } = page.data.getSchema();
 
     return (
-      <DocsPage full>
+      <DocsPage full footer={{ enabled: false }}>
         <h1 className="text-[1.75em] font-semibold">{page.data.title}</h1>
         <DocsBody>
           <OpenAPIPage
@@ -54,6 +55,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
             }}
           />
         </DocsBody>
+        <SimilarPages page={page} />
       </DocsPage>
     );
   }
@@ -61,7 +63,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
   const { body: MDX, toc } = await page.data.load();
 
   return (
-    <DocsPage toc={toc} full={page.data.full}>
+    <DocsPage toc={toc} full={page.data.full} footer={{ enabled: false }}>
       <DocsTitle>{page.data.preferred_title || page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <ActionBar page={page} />
@@ -73,6 +75,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
           })}
         />
       </DocsBody>
+      <SimilarPages page={page} />
     </DocsPage>
   );
 }
