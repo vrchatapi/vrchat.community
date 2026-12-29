@@ -17,6 +17,25 @@ type Operation = {
 const httpMethods = ["get", "put", "post", "delete", "options", "head", "patch", "trace", "query"];
 
 /**
+ * Moves the `$ref` of a schema with other keywords, such as `deprecated`, into `allOf`.
+ * Fumadocs identifies schemas by their `$ref`, so those keywords would otherwise
+ * show on every property of the same type.
+ */
+function separateReferences(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(separateReferences);
+  if (!value || typeof value !== "object") return value;
+
+  const { $ref, ...rest } = Object.fromEntries(
+    Object.entries(value).map(([key, child]) => [key, separateReferences(child)]),
+  );
+
+  if ($ref === undefined) return rest;
+  if (typeof $ref !== "string" || !$ref.startsWith("#/components/schemas/")) return { $ref, ...rest };
+
+  return Object.keys(rest).length > 0 ? { ...rest, allOf: [{ $ref }] } : { $ref };
+}
+
+/**
  * Reduces a specification to the given operations and the components they use,
  * so that a page doesn't carry the entire specification.
  */
@@ -61,7 +80,7 @@ export function pickOperations(document: Document, operations: Array<Operation>)
   return {
     ...rest,
     info: { title: info?.title ?? "", version: info?.version ?? "" },
-    paths,
-    components,
+    paths: separateReferences(paths),
+    components: separateReferences(components),
   } as Document;
 }
