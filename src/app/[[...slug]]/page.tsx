@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { getMDXComponents } from "@/components/mdx";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
-import { APIPage } from "@/components/api-page";
+import { OpenAPIPage } from "@/components/api-page";
 import { ActionBar } from "./action-bar";
 import { Callout } from "fumadocs-ui/components/callout";
 import Link from "fumadocs-core/link";
@@ -37,21 +37,21 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
-  if (page.data.type === "openapi") {
+  if (page.type === "openapi") {
     return (
       <DocsPage full>
         <h1 className="text-[1.75em] font-semibold">{page.data.title}</h1>
         <DocsBody>
-          <APIPage {...page.data.getAPIPageProps()} />
+          <OpenAPIPage {...page.data.getOpenAPIPageProps()} />
         </DocsBody>
       </DocsPage>
     );
   }
 
-  const MDX = page.data.body;
+  const { body: MDX, toc } = await page.data.load();
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage toc={toc} full={page.data.full}>
       <DocsTitle>{page.data.preferred_title || page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <ActionBar page={page} />

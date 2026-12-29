@@ -23,6 +23,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
             tree={source.getPageTree()}
             sidebar={{ prefetch: false }}
             tabMode="navbar"
+            themeSwitch={{ mode: "light-dark-system" }}
             nav={{
               mode: "top",
               title: (

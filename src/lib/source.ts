@@ -1,6 +1,7 @@
-import { docs } from "collections/server";
-import { type InferPageType, loader, multiple } from "fumadocs-core/source";
-import { openapiPlugin, openapiSource } from "fumadocs-openapi/server";
+import { type InferPageType, loader } from "fumadocs-core/source";
+import { metaSchema, pageSchema } from "fumadocs-core/source/schema";
+import { defineDocs } from "fumadocs-mdx/macro";
+import z from "zod";
 import { openapi } from "./openapi";
 import { icons as lucideIcons } from "lucide-react";
 import * as simpleIcons from "@icons-pack/react-simple-icons";
@@ -8,6 +9,32 @@ import { createElement } from "react";
 import * as icons from "./icons";
 import invariant from "invariant";
 import { getContributors, githubOrganization, githubRepository } from "@/github";
+
+// You can customise Zod schemas for frontmatter and `meta.json` here
+// see https://fumadocs.dev/docs/mdx/collections
+const docs = defineDocs({
+  dir: "content/docs",
+  docs: {
+    schema: pageSchema.extend({
+      preferred_title: z.string().optional(),
+      short_description: z.string().max(160).optional(),
+      github: z.string().optional(),
+      links: z
+        .array(
+          z.object({
+            icon: z.string().optional(),
+            label: z.string().optional(),
+            href: z.url(),
+          }),
+        )
+        .optional(),
+    }),
+    lastModified: true,
+  },
+  meta: {
+    schema: metaSchema,
+  },
+});
 
 function kebabCase(value: string) {
   return value
@@ -29,15 +56,15 @@ export function icon(icon?: string) {
 
 // See https://fumadocs.dev/docs/headless/source-api for more info
 export const source = loader(
-  multiple({
+  {
     docs: docs.toFumadocsSource(),
-    openapi: await openapiSource(openapi, {
+    openapi: await openapi.staticSource({
       baseDir: "reference",
       per: "operation",
-      name: (output, document) => {
+      name(output) {
         invariant(output.type === "operation", `expected operation output, got ${output.type}`);
 
-        const operation = document.paths?.[output.item.path]?.[output.item.method];
+        const operation = this.document.paths?.[output.item.path]?.[output.item.method];
         invariant(
           operation && operation.operationId,
           `missing operationId for ${output.item.method} ${output.item.path}`,
@@ -46,11 +73,11 @@ export const source = loader(
         return `(${operation.tags?.[0] || "miscellaneous"})/${kebabCase(operation.operationId)}`;
       },
     }),
-  }),
+  },
   {
     baseUrl: "/",
     icon,
-    plugins: [openapiPlugin()],
+    plugins: [openapi.loaderPlugin()],
   },
 );
 
@@ -68,7 +95,7 @@ export function getPageSource(page: InferPageType<typeof source>) {
 }
 
 export function getPageContributors(page: InferPageType<typeof source>) {
-  if (page.data.type !== "docs") return [];
+  if (page.type !== "docs") return [];
 
   const [contentGithubOrganization, contentGithubRepository] = page.data.github?.split("/") || [];
 
@@ -89,7 +116,7 @@ export function getPageContributors(page: InferPageType<typeof source>) {
 }
 
 export async function getLLMText(page: InferPageType<typeof source>) {
-  if (page.data.type === "openapi") {
+  if (page.type === "openapi") {
     // e.g. return the stringified OpenAPI schema
     return JSON.stringify(page.data.getSchema().bundled, null, 2);
   }

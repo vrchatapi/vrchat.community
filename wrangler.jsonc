@@ -14,6 +14,8 @@
     },
   ],
   "compatibility_flags": ["nodejs_compat"],
+  // React's development build, pulled in by fumadocs-openapi, crashes in workerd.
+  "define": { "process.env.NODE_ENV": "\"production\"" },
   "assets": {
     "binding": "ASSETS",
     "html_handling": "drop-trailing-slash",

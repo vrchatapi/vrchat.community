@@ -7,7 +7,7 @@ import { Image } from "fumadocs-core/framework";
 import Link from "fumadocs-core/link";
 import type { InferPageType } from "fumadocs-core/source";
 import { buttonVariants } from "fumadocs-ui/components/ui/button";
-import { PageLastUpdate } from "fumadocs-ui/page";
+import { PageLastUpdate } from "fumadocs-ui/layouts/notebook/page";
 
 function prettifyUrl(href: string) {
   const { host, pathname } = new URL(href);
@@ -15,7 +15,7 @@ function prettifyUrl(href: string) {
 }
 
 export async function ActionBar({ page }: { page: InferPageType<typeof source> }) {
-  if (page.data.type !== "docs") return null;
+  if (page.type !== "docs") return null;
 
   const sourcePath = getPageSource(page);
   const contributors = await getPageContributors(page);

@@ -1,7 +1,7 @@
 import { openapi } from "./lib/openapi";
 import { env } from "cloudflare:workers";
 
-export const handlers = openapi.createProxy({
+const proxy = openapi.createProxy({
   allowedOrigins: ["https://api.vrchat.cloud"],
 });
 
@@ -10,7 +10,7 @@ export default {
     const { pathname } = new URL(request.url);
 
     if (pathname === "/api-proxy")
-      return handlers[request.method as keyof typeof handlers](request);
+      return proxy.handle(request);
 
     return env.ASSETS.fetch(request);
   },
