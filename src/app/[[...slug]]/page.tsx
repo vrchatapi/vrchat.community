@@ -5,6 +5,7 @@ import { getMDXComponents } from "@/components/mdx";
 import type { Metadata } from "next";
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import { OpenAPIPage } from "@/components/api-page";
+import { pickOperations } from "@/lib/openapi";
 import { ActionBar } from "./action-bar";
 import { Callout } from "fumadocs-ui/components/callout";
 import Link from "fumadocs-core/link";
@@ -38,11 +39,20 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
   if (!page) notFound();
 
   if (page.type === "openapi") {
+    const { payload, ...openapiProps } = page.data.getOpenAPIPageProps();
+    const { bundled } = page.data.getSchema();
+
     return (
       <DocsPage full>
         <h1 className="text-[1.75em] font-semibold">{page.data.title}</h1>
         <DocsBody>
-          <OpenAPIPage {...page.data.getOpenAPIPageProps()} />
+          <OpenAPIPage
+            {...openapiProps}
+            payload={{
+              ...payload,
+              bundled: pickOperations(bundled, openapiProps.operations ?? []),
+            }}
+          />
         </DocsBody>
       </DocsPage>
     );
