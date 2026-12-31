@@ -22,7 +22,13 @@ export async function SimilarPages({ page }: { page: InferPageType<typeof source
   );
 
   return (
-    <nav aria-labelledby="similar-pages" className="@container mt-6 border-t pt-6">
+    // Google otherwise describes a page with the text of these links, and it ignores the
+    // attribute on a nav.
+    <section
+      data-nosnippet
+      aria-labelledby="similar-pages"
+      className="@container mt-6 border-t pt-6"
+    >
       <h2 id="similar-pages" className="mb-4 font-semibold">
         Similar pages
       </h2>
@@ -36,7 +42,7 @@ export async function SimilarPages({ page }: { page: InferPageType<typeof source
             >
               <span className="flex items-start gap-2 font-medium">
                 {names.get(url) ?? data.title}
-              </span>
+              </span>{" "}
               {data.description && (
                 <span className="truncate text-fd-muted-foreground">
                   {getSummary(data.description)}
@@ -46,6 +52,6 @@ export async function SimilarPages({ page }: { page: InferPageType<typeof source
           </li>
         ))}
       </ul>
-    </nav>
+    </section>
   );
 }
