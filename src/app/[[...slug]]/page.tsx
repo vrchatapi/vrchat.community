@@ -12,6 +12,7 @@ import { Callout } from "fumadocs-ui/components/callout";
 import Link from "fumadocs-core/link";
 import { buttonVariants } from "fumadocs-ui/components/ui/button";
 import { cn } from "@/lib/cn";
+import { origin } from "@/lib/origin";
 
 function TooShort() {
   return (
@@ -64,6 +65,20 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
 
   return (
     <DocsPage toc={toc} full={page.data.full} footer={{ enabled: false }}>
+      {page.url === "/" && (
+        // The site name in Google's results, see https://developers.google.com/search/docs/appearance/site-names
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "WebSite",
+              name: "VRChat.community",
+              url: origin.href,
+            }),
+          }}
+        />
+      )}
       <DocsTitle>{page.data.preferred_title || page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <ActionBar page={page} />
@@ -84,8 +99,6 @@ export async function generateStaticParams() {
   return source.generateParams();
 }
 
-const origin = new URL("https://vrchat.community");
-
 export async function generateMetadata(props: PageProps<"/[[...slug]]">): Promise<Metadata> {
   const params = await props.params;
 
@@ -93,9 +106,16 @@ export async function generateMetadata(props: PageProps<"/[[...slug]]">): Promis
   if (!page) notFound();
 
   const contributors = await getPageContributors(page);
+  const title = ("preferred_title" in page.data && page.data.preferred_title) || page.data.title;
 
   return {
-    title: ("preferred_title" in page.data && page.data.preferred_title) || page.data.title,
+    // The home page takes the default title from the layout, and guides and SDKs its template.
+    ...(page.url !== "/" && {
+      title:
+        page.type === "openapi"
+          ? { absolute: `${title.replace(/\.$/, "")} via the VRChat API` }
+          : title,
+    }),
     description:
       ("short_description" in page.data && page.data.short_description) || page.data.description,
     metadataBase: origin,
@@ -104,6 +124,7 @@ export async function generateMetadata(props: PageProps<"/[[...slug]]">): Promis
     },
     applicationName: "VRChat.community",
     openGraph: {
+      title,
       type: "article",
       modifiedTime: (
         ("lastModified" in page.data && page.data.lastModified) ||

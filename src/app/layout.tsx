@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Provider } from "@/components/provider";
 import { source } from "@/lib/source";
@@ -13,6 +14,13 @@ import { githubUrl } from "@/github";
 const inter = Inter({
   subsets: ["latin"],
 });
+
+export const metadata: Metadata = {
+  title: {
+    template: "%s • VRChat API • VRChat.community",
+    default: "VRChat.community • VRChat API documentation, SDKs & tools",
+  },
+};
 
 export default function Layout({ children }: LayoutProps<"/">) {
   return (
