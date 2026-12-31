@@ -1,31 +1,51 @@
 # https://developers.cloudflare.com/workers/static-assets/redirects
+# Redirects are temporary (302) unless they end with 301.
+# A trailing slash makes a different path, so exact paths are listed both ways.
 
-/docs/api /reference
-/docs/* /
+/docs/api /reference 301
+/docs/api/ /reference 301
+/docs/* / 301
 
 # /*.webp /og/:splat/image.webp 200
 
-/openapi/:operation /reference/:operation
-/openapi/:operation/* /reference/:operation/:splat
+/openapi/:operation /reference/:operation 301
+/openapi/:operation/* /reference/:operation 301
 
-/contributing/openapi /contributing
+/contributing/openapi /contributing 301
+/contributing/openapi/ /contributing 301
+/reference/get-cosmetic-index /reference/get-cosmetics 301
+/reference/get-cosmetic-index/ /reference/get-cosmetics 301
+
+/tutorials/instances /instances 301
+/tutorials/instances/ /instances 301
+/tutorials/tags /tags 301
+/tutorials/tags/ /tags 301
+/tutorials/contribute-api /contributing 301
+/tutorials/contribute-api/ /contributing 301
+/tutorials/contribute-website /contributing 301
+/tutorials/contribute-website/ /contributing 301
+/tutorials/websocket /websocket 301
+/tutorials/websocket/ /websocket 301
+/tutorials/* / 301
+
+/csharp /dotnet 301
+/csharp/ /dotnet 301
+/typescript /javascript 301
+/typescript/ /javascript 301
+/sdk/csharp /dotnet 301
+/sdk/csharp/ /dotnet 301
+/sdk/typescript /javascript 301
+/sdk/typescript/ /javascript 301
+/sdk / 301
+/sdk/* /:splat 301
+
+/getting-started / 301
+/getting-started/ / 301
+
+# These destinations can change, so browsers shouldn't remember them.
 /reference /reference/get-current-user
-/reference/get-cosmetic-index /reference/get-cosmetics
-
-/tutorials/getting-started /getting-started
-/tutorials/instances /instances
-/tutorials/tags /tags
-/tutorials/contribute-api /contributing
-/tutorials/contribute-website /contributing
-/tutorials/websocket /websocket
-/tutorials/* /
-
-/csharp /dotnet
-/typescript /javascript
-/sdk/* /:splat
-
+/reference/ /reference/get-current-user
 /specification/openapi.:format /openapi.:format
 /openapi.:format https://github.com/vrchatapi/specification/releases/latest/download/openapi.:format
-
-/getting-started /
 /discord https://discord.gg/qjZE9C9fkB
+/discord/ https://discord.gg/qjZE9C9fkB
